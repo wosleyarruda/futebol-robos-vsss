@@ -1,0 +1,59 @@
+ROBÔ VSSS - ARQUIVOS PARA IMPRESSÃO 3D  (revisão 2 - 08/11/2026)
+=========================================================
+
+Medidas em milímetros. Cada robô cabe no cubo de 75 mm exigido pelas regras
+(chassi 72 x 72 x 58 mm, 60 mm com a tampa).
+
+O QUE MUDOU NA REVISÃO 2
+------------------------
+- A bateria agora vai EM CIMA da placa da eletrônica, na metade esquerda,
+  presa com uma fita de velcro que passa pelos rasgos da placa.
+  Cabe bateria 2S de até 60 x 24 x 20 mm (antes era 50 x 22 x 16).
+- ESP32, driver e regulador ficam em fila na metade direita da placa.
+- A abertura da chave liga/desliga foi aumentada para a KCD11 (13,5 x 8,6 mm)
+  e a abertura da USB foi para o lado da eletrônica.
+- Se já imprimiu chassi ou placa da revisão 1, imprima de novo esses dois.
+
+PEÇAS POR ROBÔ (para 4 robôs: 3 em campo + 1 reserva)
+-----------------------------------------------------
+Arquivo                 Por robô   Total (4 robôs)   Posição na mesa
+chassi.stl              1          4                 com o piso para baixo (como está)
+tampa.stl               1          4                 virada: a face lisa para baixo
+placa_eletronica.stl    1          4                 deitada, com as guias para cima
+presilha_motor.stl      2          8                 deitada
+roda.stl                2          8                 deitada
+
+CONFIGURAÇÃO SUGERIDA
+---------------------
+Material:     PETG (mais resistente a batidas) ou PLA
+Bico:         0,4 mm
+Camada:       0,2 mm (rodas: 0,12 mm, para o furo em D sair justo)
+Paredes:      3 perímetros
+Preenchimento: 30% (rodas: 100%)
+Suporte:      sim no chassi (só nas aberturas da USB e da chave e no teto dos poços das rodas)
+Aderência:    brim de 5 mm no chassi
+
+TESTE ANTES DE IMPRIMIR TUDO
+----------------------------
+1. Imprima 1 roda e teste no eixo do motor N20 quando ele chegar.
+   - Se ficar frouxa: diminua o furo em 0,1 mm no modelo (EIXO_MOTOR_D) e gere de novo.
+   - Se não entrar: aumente.
+2. Imprima 1 chassi e 1 placa e monte um robô completo com as peças reais.
+3. Só depois imprima os outros 3.
+
+PEÇAS COMPRADAS QUE O MODELO ESPERA
+-----------------------------------
+- 2 micromotores N20 SEM encoder, 6 V, iguais entre si (500 ou 1000 rpm),
+  12 x 10 mm, eixo em D de 3 mm
+- 1 bateria LiPo 2S 7,4 V de até 60 x 24 x 20 mm
+- 1 ESP32-C3 SuperMini, 1 módulo TB6612FNG e 1 regulador step-down MP1482 (Mini Airplane)
+- 1 chave KCD11-101 (corpo 13,3 x 8,4 mm)
+- 2 anéis de borracha (o-ring) de cerca de 30 mm de diâmetro interno e 2 mm de espessura
+  para fazer o pneu das rodas
+- 4 parafusos M2 x 8 mm para as presilhas dos motores
+- 1 fita de velcro de 10 a 12 mm de largura, uns 15 cm, para prender a bateria
+
+AJUSTAR O MODELO
+----------------
+O arquivo modelo/robo_vsss.py tem todas as medidas no começo. Para gerar os STL de novo:
+  blender --background --factory-startup --python robo_vsss.py -- <pasta_de_saida>

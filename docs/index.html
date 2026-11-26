@@ -1,0 +1,624 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Campo de Futebol de Robôs VSSS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: folha de projeto de marcenaria — prancha cotada no topo, depois especificações em seções numeradas na ordem de execução */
+:root {
+  --bg: #f3f4f1;
+  --paper: #ffffff;
+  --ink: #1d2320;
+  --muted: #5d6762;
+  --rule: #d6dbd7;
+  --accent: #d9661a;      /* laranja da bola */
+  --dim: #2f6f8f;         /* cotas */
+  --warn-bg: #fff4e8;
+  --warn-ink: #8a4410;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141816; --paper: #1c211f; --ink: #e6ebe8; --muted: #a2ada7; --rule: #333b37;
+    --accent: #f08a3e; --dim: #7fbfe0; --warn-bg: #2e2216; --warn-ink: #f3b37c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141816; --paper: #1c211f; --ink: #e6ebe8; --muted: #a2ada7; --rule: #333b37;
+  --accent: #f08a3e; --dim: #7fbfe0; --warn-bg: #2e2216; --warn-ink: #f3b37c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 28px; }
+header { display: grid; gap: 8px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 5vw, 46px); line-height: 1.05; margin: 0; text-wrap: balance; }
+.lede { max-width: 68ch; color: var(--muted); margin: 0; }
+h2 { font-family: var(--display); font-weight: 700; font-size: 22px; margin: 0; text-wrap: balance; display: flex; gap: 12px; align-items: baseline; }
+h2 .n { font-family: var(--mono); font-size: 14px; color: var(--accent); }
+h3 { font-family: var(--display); font-weight: 700; font-size: 16px; margin: 0; }
+section { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 24px; display: grid; gap: 14px; min-width: 0; }
+p { margin: 0; max-width: 70ch; }
+ul, ol { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-width: 72ch; }
+.drawing { overflow-x: auto; }
+.drawing svg { display: block; width: 100%; min-width: 620px; height: auto; }
+.dimtxt { font-family: var(--mono); font-size: 13px; fill: var(--dim); }
+.labtxt { font-family: var(--mono); font-size: 12px; fill: var(--ink); }
+.dimline { stroke: var(--dim); stroke-width: 1; fill: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--muted); }
+.legend .l-field::before { background: #111; }
+.legend .l-wall::before { background: #3a3a3a; }
+.legend .l-line::before { background: #fff; }
+.legend .l-mark::before { background: #9a9a9a; border-radius: 50%; }
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+td.num, th.num { font-family: var(--mono); white-space: nowrap; }
+.note { background: var(--warn-bg); color: var(--warn-ink); border-radius: 4px; padding: 12px 14px; font-size: 15px; max-width: none; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.grid2 > div { display: grid; gap: 8px; align-content: start; min-width: 0; }
+code { font-family: var(--mono); font-size: .9em; }
+.checks { list-style: none; padding: 0; }
+.checks li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; }
+.checks li::before { content: ""; width: 14px; height: 14px; border: 1.5px solid var(--muted); border-radius: 3px; margin-top: 5px; }
+footer { font-size: 14px; color: var(--muted); display: grid; gap: 6px; }
+a { color: var(--dim); }
+@media print {
+  :root, :root:not([data-theme="light"]), :root[data-theme="dark"] {
+    --bg: #ffffff; --paper: #ffffff; --ink: #1d2320; --muted: #5d6762; --rule: #d6dbd7;
+    --accent: #d9661a; --dim: #2f6f8f; --warn-bg: #fff4e8; --warn-ink: #8a4410; color-scheme: light;
+  }
+  body { background: #fff; padding: 0; font-size: 12pt; }
+  section { break-inside: avoid; border-color: #ccc; }
+  .drawing svg { min-width: 0; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Projeto de construção · categoria IEEE Very Small Size Soccer (VSSS)</div>
+    <h1>Futebol de Robôs VSSS: campo e robôs</h1>
+    <p class="lede">Projeto completo para montar uma equipe da categoria VSSS: o campo oficial (seções 1 a 7) e os robôs, com o sistema de visão, o software, as peças impressas em 3D e a lista de compras (seções 8 a 15). Cada time joga com 3 robôs cúbicos de até 7,5 cm, uma bola de golfe laranja e uma câmera sobre o campo ligada a um computador. Medidas do campo tiradas das regras oficiais IEEE VSSS Série A de 2023, em centímetros, salvo indicação.</p>
+  </header>
+
+  <section>
+    <h2><span class="n">1</span>Desenho cotado (vista de cima)</h2>
+    <div class="drawing">
+      <svg viewBox="0 0 800 660" role="img" aria-label="Vista de cima do campo VSSS com cotas">
+        <!-- paredes e gols (fundo das paredes) -->
+        <rect x="50" y="40" width="620" height="540" fill="#3a3a3a"/>
+        <rect x="10" y="220" width="50" height="180" fill="#3a3a3a"/>
+        <rect x="660" y="220" width="50" height="180" fill="#3a3a3a"/>
+        <!-- superfície de jogo -->
+        <rect x="60" y="50" width="600" height="520" fill="#111111"/>
+        <rect x="20" y="230" width="40" height="160" fill="#1b1b1b"/>
+        <rect x="660" y="230" width="40" height="160" fill="#1b1b1b"/>
+        <!-- triângulos dos cantos 7 x 7 -->
+        <polygon points="60,50 88,50 60,78" fill="#3a3a3a"/>
+        <polygon points="660,50 632,50 660,78" fill="#3a3a3a"/>
+        <polygon points="60,570 88,570 60,542" fill="#3a3a3a"/>
+        <polygon points="660,570 632,570 660,542" fill="#3a3a3a"/>
+        <!-- linhas brancas 3 mm -->
+        <g stroke="#ffffff" stroke-width="1.4" fill="none">
+          <line x1="360" y1="50" x2="360" y2="570"/>
+          <circle cx="360" cy="310" r="80"/>
+          <rect x="60" y="170" width="60" height="280"/>
+          <path d="M120,270 A20,40 0 0 1 120,350"/>
+          <rect x="600" y="170" width="60" height="280"/>
+          <path d="M600,270 A20,40 0 0 0 600,350"/>
+          <line x1="60" y1="230" x2="60" y2="390"/>
+          <line x1="660" y1="230" x2="660" y2="390"/>
+        </g>
+        <!-- cruzes (bola livre, tiro livre/pênalti) -->
+        <g stroke="#ffffff" stroke-width="1.6">
+          <path d="M202,150h16M210,142v16 M502,150h16M510,142v16 M202,470h16M210,462v16 M502,470h16M510,462v16 M202,310h16M210,302v16 M502,310h16M510,302v16"/>
+        </g>
+        <!-- círculos cinza de posicionamento na bola livre -->
+        <g fill="#9a9a9a">
+          <circle cx="130" cy="150" r="5"/><circle cx="290" cy="150" r="5"/><circle cx="430" cy="150" r="5"/><circle cx="590" cy="150" r="5"/>
+          <circle cx="130" cy="470" r="5"/><circle cx="290" cy="470" r="5"/><circle cx="430" cy="470" r="5"/><circle cx="590" cy="470" r="5"/>
+        </g>
+
+        <!-- cotas -->
+        <g class="dimline">
+          <path d="M60,22H660 M60,16v12 M660,16v12"/>
+          <path d="M770,50V570 M764,50h12 M764,570h12"/>
+          <path d="M728,230V390 M722,230h12 M722,390h12"/>
+          <path d="M660,414H700 M660,408v12 M700,408v12"/>
+          <path d="M60,604H210 M60,598v12 M210,598v12"/>
+          <path d="M232,470V570 M226,470h12 M226,570h12"/>
+          <path d="M510,170H600 M510,164v12" stroke-dasharray="3 3"/>
+          <path d="M10,640H710 M10,634v12 M710,634v12"/>
+          <path d="M360,310L417,253" />
+          <path d="M60,80 L40,100" />
+        </g>
+        <text class="dimtxt" x="360" y="14" text-anchor="middle">150 (área de jogo)</text>
+        <text class="dimtxt" x="784" y="314" transform="rotate(90 784 314)" text-anchor="middle">130</text>
+        <text class="dimtxt" x="742" y="314" transform="rotate(90 742 314)" text-anchor="middle">gol 40</text>
+        <text class="dimtxt" x="680" y="432" text-anchor="middle">10</text>
+        <text class="dimtxt" x="135" y="624" text-anchor="middle">37,5</text>
+        <text class="dimtxt" x="250" y="524">25</text>
+        <text class="dimtxt" x="420" y="248">r 20</text>
+        <text class="dimtxt" x="6" y="114">7 × 7</text>
+        <text class="dimtxt" x="360" y="656" text-anchor="middle">≈ 175 de comprimento total (com gols e paredes)</text>
+        <text class="labtxt" x="606" y="164" text-anchor="end">área do gol 70 × 15</text>
+        <text class="labtxt" x="214" y="140">BL</text>
+        <text class="labtxt" x="214" y="300">TL / PK</text>
+        <text class="labtxt" x="300" y="190" fill="#ffffff" style="fill:#ffffff">20 ↔ 20</text>
+      </svg>
+    </div>
+    <div class="legend">
+      <span class="l-field">superfície preta fosca</span>
+      <span class="l-wall">paredes 5 de altura × 2,5 de espessura, triângulos dos cantos</span>
+      <span class="l-line">linhas brancas de 3 mm</span>
+      <span class="l-mark">marcas de bola livre (cinza ou branco)</span>
+    </div>
+    <p>BL: posição da bola na bola livre. TL / PK: posição da bola no tiro livre e no pênalti. Os círculos cinza ficam a 20 cm de cada lado da cruz de bola livre, na horizontal.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span>Medidas oficiais</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Elemento</th><th class="num">Medida</th><th>Observação</th></tr></thead>
+        <tbody>
+          <tr><td>Área de jogo</td><td class="num">150 × 130</td><td>Chapa de madeira plana e rígida</td></tr>
+          <tr><td>Paredes laterais</td><td class="num">5 alt. × 2,5 esp.</td><td>Em volta de todo o campo e dos gols</td></tr>
+          <tr><td>Triângulos dos cantos</td><td class="num">7 × 7</td><td>Isósceles, sólidos, nos 4 cantos, para a bola não prender</td></tr>
+          <tr><td>Gol</td><td class="num">40 × 10</td><td>40 de largura, 10 de profundidade, fora dos 150. Sem trave nem rede</td></tr>
+          <tr><td>Área do gol</td><td class="num">70 × 15</td><td>Retângulo na frente do gol, mais um arco</td></tr>
+          <tr><td>Arco da área</td><td class="num">20 × 5</td><td>20 ao longo da linha da área, 5 para fora, centrado</td></tr>
+          <tr><td>Linha do gol</td><td class="num">40</td><td>Pintada exatamente na entrada do gol</td></tr>
+          <tr><td>Círculo central</td><td class="num">raio 20</td><td></td></tr>
+          <tr><td>Espessura das linhas</td><td class="num">3 mm</td><td>Brancas: linha central, bordas da área e círculo</td></tr>
+          <tr><td>Cruzes de bola livre</td><td class="num">37,5 / 25</td><td>37,5 da linha do gol; 25 da parede lateral (em cima e embaixo)</td></tr>
+          <tr><td>Cruz de tiro livre e pênalti</td><td class="num">37,5</td><td>Na altura do centro (65 da parede), 37,5 da linha do gol</td></tr>
+          <tr><td>Círculos de bola livre</td><td class="num">± 20</td><td>Cinza ou branco, 20 de cada lado da cruz</td></tr>
+          <tr><td>Medida externa aproximada</td><td class="num">≈ 175 × 135</td><td>150 + 2 × (10 do gol + 2,5 de parede) por 130 + 2 × 2,5. Conferir na montagem</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span>Materiais e corte</h2>
+    <div class="grid2">
+      <div>
+        <h3>Base</h3>
+        <ul>
+          <li>1 chapa de MDF de 18 mm. A medida externa de ≈ 175 × 135 cabe numa chapa padrão (cerca de 275 × 185).</li>
+          <li>Base apoiada em sarrafos ou cavaletes, nivelada. A chapa não pode empenar: a bola tem 4,27 cm e qualquer ondulação desvia a trajetória.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Paredes e cantos</h3>
+        <ul>
+          <li>Ripas de MDF de 25 mm de espessura, com 5 cm de altura acima da superfície de jogo.</li>
+          <li>Comprimentos: 2 laterais de 150 (+ espessuras nos encontros), 4 trechos de fundo ao lado dos gols, e as caixas dos 2 gols (fundo de 40 e duas abas de 10).</li>
+          <li>4 triângulos isósceles maciços de 7 × 7, com 5 de altura, colados nos cantos.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Pintura</h3>
+        <ul>
+          <li>Tinta preta <strong>fosca</strong>, sem nenhum brilho, em várias demãos finas, com lixa fina entre elas.</li>
+          <li>Acabamento liso e de toque parecido com o de uma mesa de pingue-pongue.</li>
+          <li>Topo das paredes em preto, igual ao campo.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Marcações</h3>
+        <ul>
+          <li>Linhas brancas de 3 mm, pintadas com máscara de fita crepe ou feitas com fita adesiva branca fina e fosca.</li>
+          <li>Cruzes e círculos de bola livre em cinza ou branco.</li>
+          <li>Riscar tudo a lápis antes, a partir do centro do campo, conferindo as medidas da tabela.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">Atenção à cor da face interna das paredes: o texto das regras de 2023 pede paredes pretas, mas a legenda do desenho oficial fala em "lateral de cor branca". Confirme na versão das regras do ano em que a equipe vai competir antes de pintar.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span>Plano de corte e montagem</h2>
+    <p>Medidas em milímetros. As paredes (25 mm de espessura × 50 mm de altura) ficam coladas e parafusadas <strong>em cima</strong> da base, então a altura de 50 mm é contada a partir da superfície de jogo. Serra com 3 mm de corte (kerf) já descontado no aproveitamento.</p>
+
+    <h3>Chapa 1 · MDF 18 mm (base)</h3>
+    <div class="drawing">
+      <svg viewBox="0 0 820 590" role="img" aria-label="Plano de corte da chapa de MDF de 18 mm">
+        <rect x="20" y="20" width="770" height="518" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 4"/>
+        <rect x="20" y="20" width="490" height="378" fill="#2a2a2a" stroke="var(--ink)" stroke-width="1.5"/>
+        <text x="265" y="200" text-anchor="middle" style="fill:#ffffff;font-family:var(--mono);font-size:16px;font-weight:600">BASE 1750 × 1350</text>
+        <text x="265" y="222" text-anchor="middle" style="fill:#cfcfcf;font-family:var(--mono);font-size:12px">pintar de preto fosco a face de cima</text>
+        <text x="650" y="280" text-anchor="middle" class="labtxt">sobra 1000 × 1850</text>
+        <text x="265" y="474" text-anchor="middle" class="labtxt">sobra 1750 × 500</text>
+        <g class="dimline">
+          <path d="M20,556H790 M20,550v12 M790,550v12"/>
+          <path d="M804,20V538 M798,20h12 M798,538h12"/>
+        </g>
+        <text class="dimtxt" x="405" y="580" text-anchor="middle">chapa padrão 2750</text>
+        <text class="dimtxt" x="812" y="279" transform="rotate(90 812 279)" text-anchor="middle">1850</text>
+      </svg>
+    </div>
+
+    <h3>Chapa 2 · MDF 25 mm (paredes e triângulos), retalho de 1550 × 340</h3>
+    <div class="drawing">
+      <svg viewBox="0 0 760 210" role="img" aria-label="Plano de corte das tiras de MDF de 25 mm">
+        <g font-family="var(--mono)" font-size="11">
+          <rect x="20" y="10" width="697" height="153" fill="none" stroke="var(--muted)" stroke-dasharray="6 4"/>
+          <!-- faixa 1 e 2: paredes A -->
+          <rect x="20" y="10" width="697" height="22.5" fill="#d9661a" fill-opacity=".85"/>
+          <text x="368" y="25" text-anchor="middle" style="fill:#ffffff">A · 1550 × 50</text>
+          <rect x="20" y="34" width="697" height="22.5" fill="#d9661a" fill-opacity=".85"/>
+          <text x="368" y="49" text-anchor="middle" style="fill:#ffffff">A · 1550 × 50</text>
+          <!-- faixa 3: B B B -->
+          <rect x="20" y="58" width="202.5" height="22.5" fill="#2f6f8f"/><text x="121" y="73" text-anchor="middle" style="fill:#ffffff">B · 450</text>
+          <rect x="223.9" y="58" width="202.5" height="22.5" fill="#2f6f8f"/><text x="325" y="73" text-anchor="middle" style="fill:#ffffff">B · 450</text>
+          <rect x="427.7" y="58" width="202.5" height="22.5" fill="#2f6f8f"/><text x="529" y="73" text-anchor="middle" style="fill:#ffffff">B · 450</text>
+          <!-- faixa 4: B C C -->
+          <rect x="20" y="82" width="202.5" height="22.5" fill="#2f6f8f"/><text x="121" y="97" text-anchor="middle" style="fill:#ffffff">B · 450</text>
+          <rect x="223.9" y="82" width="202.5" height="22.5" fill="#4b8a3c"/><text x="325" y="97" text-anchor="middle" style="fill:#ffffff">C · 450</text>
+          <rect x="427.7" y="82" width="202.5" height="22.5" fill="#4b8a3c"/><text x="529" y="97" text-anchor="middle" style="fill:#ffffff">C · 450</text>
+          <!-- faixa 5: D x4 -->
+          <rect x="20" y="106" width="33.75" height="22.5" fill="#7a4c9a"/>
+          <rect x="55.1" y="106" width="33.75" height="22.5" fill="#7a4c9a"/>
+          <rect x="90.3" y="106" width="33.75" height="22.5" fill="#7a4c9a"/>
+          <rect x="125.4" y="106" width="33.75" height="22.5" fill="#7a4c9a"/>
+          <text x="166" y="121" class="labtxt">D · 4 × 75</text>
+          <!-- triângulos: 8 x 70 -->
+          <g fill="#555">
+            <polygon points="20,130 51.5,130 20,161.5"/><polygon points="52.9,130 84.4,130 52.9,161.5"/>
+            <polygon points="85.7,130 117.2,130 85.7,161.5"/><polygon points="118.6,130 150.1,130 118.6,161.5"/>
+            <polygon points="151.4,130 182.9,130 151.4,161.5"/><polygon points="184.3,130 215.8,130 184.3,161.5"/>
+            <polygon points="217.1,130 248.6,130 217.1,161.5"/><polygon points="250,130 281.5,130 250,161.5"/>
+          </g>
+          <text x="290" y="151" class="labtxt">E · 8 triângulos, catetos de 70 (colar 2 a 2 = 50 de altura)</text>
+        </g>
+        <g class="dimline"><path d="M20,182H717 M20,176v12 M717,176v12"/></g>
+        <text class="dimtxt" x="368" y="202" text-anchor="middle">1550</text>
+      </svg>
+    </div>
+
+    <h3>Montagem sobre a base (vista de cima)</h3>
+    <div class="drawing">
+      <svg viewBox="0 0 740 600" role="img" aria-label="Posição das paredes sobre a base">
+        <rect x="20" y="20" width="700" height="540" fill="#2a2a2a" stroke="var(--ink)"/>
+        <rect x="70" y="30" width="600" height="520" fill="#111111"/>
+        <!-- A -->
+        <rect x="60" y="20" width="620" height="10" fill="#d9661a"/>
+        <rect x="60" y="550" width="620" height="10" fill="#d9661a"/>
+        <!-- B -->
+        <rect x="60" y="30" width="10" height="180" fill="#2f6f8f"/>
+        <rect x="60" y="370" width="10" height="180" fill="#2f6f8f"/>
+        <rect x="670" y="30" width="10" height="180" fill="#2f6f8f"/>
+        <rect x="670" y="370" width="10" height="180" fill="#2f6f8f"/>
+        <!-- C -->
+        <rect x="20" y="200" width="10" height="180" fill="#4b8a3c"/>
+        <rect x="710" y="200" width="10" height="180" fill="#4b8a3c"/>
+        <!-- D -->
+        <rect x="30" y="200" width="30" height="10" fill="#7a4c9a"/>
+        <rect x="30" y="370" width="30" height="10" fill="#7a4c9a"/>
+        <rect x="680" y="200" width="30" height="10" fill="#7a4c9a"/>
+        <rect x="680" y="370" width="30" height="10" fill="#7a4c9a"/>
+        <!-- E -->
+        <g fill="#555"><polygon points="70,30 98,30 70,58"/><polygon points="670,30 642,30 670,58"/><polygon points="70,550 98,550 70,522"/><polygon points="670,550 642,550 670,522"/></g>
+        <g font-family="var(--mono)" font-size="12">
+          <text x="370" y="16" text-anchor="middle" class="labtxt">A</text>
+          <text x="370" y="578" text-anchor="middle" class="labtxt">A</text>
+          <text x="84" y="124" style="fill:#ffffff">B</text>
+          <text x="84" y="464" style="fill:#ffffff">B</text>
+          <text x="40" y="296" style="fill:#ffffff">gol</text>
+          <text x="6" y="296" class="labtxt">C</text>
+          <text x="40" y="196" class="labtxt">D</text>
+          <text x="104" y="52" style="fill:#ffffff">E</text>
+          <text x="370" y="296" text-anchor="middle" style="fill:#9a9a9a">área de jogo 1500 × 1300</text>
+        </g>
+        <g class="dimline"><path d="M20,592H720 M20,586v12 M720,586v12"/></g>
+        <text class="dimtxt" x="370" y="590" text-anchor="middle" dy="-4">1750</text>
+      </svg>
+    </div>
+
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Peça</th><th class="num">Qtd.</th><th class="num">Medida (mm)</th><th>Onde vai</th></tr></thead>
+        <tbody>
+          <tr><td>Base</td><td class="num">1</td><td class="num">1750 × 1350 × 18</td><td>Chapa 1. A área de jogo de 1500 × 1300 fica centrada, com 125 mm livres em cada ponta para os gols</td></tr>
+          <tr><td>A · parede lateral</td><td class="num">2</td><td class="num">1550 × 50 × 25</td><td>Lados compridos, de 100 a 1650 no comprimento da base, cobrindo as pontas das paredes B</td></tr>
+          <tr><td>B · parede de fundo</td><td class="num">4</td><td class="num">450 × 50 × 25</td><td>Nas duas pontas, uma de cada lado do gol (1300 − 400 = 900, metade de cada lado)</td></tr>
+          <tr><td>C · fundo do gol</td><td class="num">2</td><td class="num">450 × 50 × 25</td><td>Atrás de cada gol: 400 de abertura + 2 × 25 das abas</td></tr>
+          <tr><td>D · aba do gol</td><td class="num">4</td><td class="num">75 × 50 × 25</td><td>Laterais de cada gol, entre o fundo C e a parede B. Profundidade interna do gol: 100</td></tr>
+          <tr><td>E · triângulo do canto</td><td class="num">8</td><td class="num">catetos 70 × 25</td><td>Colados 2 a 2 (50 de altura) nos 4 cantos da área de jogo</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Alternativa mais barata para as paredes: sarrafo de pinus aparelhado de 2,5 × 5 cm (cerca de 6,1 m no total), pintado de preto. Confirme com a marcenaria o tamanho da chapa que ela trabalha (2750 × 1850 é o mais comum; algumas usam 2750 × 1830, que também serve).</p>
+  </section>
+
+  <section>
+    <h2><span class="n">5</span>Câmera e iluminação</h2>
+    <ul>
+      <li>Câmera fixada acima do meio de campo, a <strong>no mínimo 2 m</strong> de altura, sem precisar ser movida na troca de lado. Com duas equipes, as duas câmeras ficam lado a lado, equidistantes da linha central.</li>
+      <li>Estrutura de suporte: pórtico de alumínio ou treliça em volta do campo, firme para a câmera não balançar.</li>
+      <li>Ambiente fechado, com luz forte e uniforme sobre todo o campo, sem sombras nem reflexos. A visão do sistema depende de reconhecer cores.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="n">6</span>Bola, robôs e etiquetas</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Item</th><th class="num">Especificação</th><th>Observação</th></tr></thead>
+        <tbody>
+          <tr><td>Bola</td><td class="num">≈ 42,7 mm · 46 g</td><td>Laranja, do tipo bola de golfe</td></tr>
+          <tr><td>Robôs</td><td class="num">≤ 7,5 × 7,5 × 7,5</td><td>3 por time, um pode ser goleiro. Antena não conta na medida. Com "uniforme", até 8 × 8 × 8</td></tr>
+          <tr><td>Etiqueta de topo</td><td class="num">80 × 80 mm</td><td>Uma faixa da cor do time (azul ou amarelo) e dois quadrados de 30 × 30 mm com a cor de identificação do robô</td></tr>
+          <tr><td>Cores proibidas no topo</td><td class="num">—</td><td>Laranja, branco e cinza (confundem com a bola e as marcações)</td></tr>
+          <tr><td>Controle</td><td class="num">—</td><td>Sem fio, por um único computador da equipe, que processa a imagem da câmera. Proibido joystick ou teclado durante o jogo</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">7</span>Conferência na entrega</h2>
+    <ul class="checks">
+      <li>Área de jogo mede 150 × 130 por dentro das paredes, nos dois sentidos e nas diagonais.</li>
+      <li>Superfície plana: uma régua de 1 m apoiada em vários pontos não mostra folga.</li>
+      <li>Paredes com 5 de altura em todo o contorno, inclusive em volta dos gols.</li>
+      <li>Os 4 triângulos dos cantos estão colados e sem rebarba.</li>
+      <li>Gols com 40 de abertura e 10 de profundidade, sem trave.</li>
+      <li>Pintura sem brilho: com uma lanterna de celular de lado, não aparece reflexo.</li>
+      <li>Linhas com 3 mm, retas, nas posições da tabela; círculo central com raio 20.</li>
+      <li>Cruzes e círculos de bola livre nas posições do desenho.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="n">8</span>Como o sistema funciona</h2>
+    <p>Os robôs não têm "inteligência" própria: toda a decisão acontece no computador da equipe. A câmera filma o campo de cima, o computador acha a bola e os robôs pelas cores, decide a jogada e manda a velocidade de cada roda por rádio, dezenas de vezes por segundo.</p>
+    <div class="drawing">
+      <svg viewBox="0 0 860 250" role="img" aria-label="Diagrama do sistema: câmera, computador, rádio e robôs">
+        <defs><marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--dim)"/></marker></defs>
+        <g font-family="var(--mono)" font-size="13">
+          <rect x="10" y="20" width="150" height="70" rx="6" fill="none" stroke="var(--ink)"/>
+          <text x="85" y="50" text-anchor="middle" class="labtxt">Câmera USB</text>
+          <text x="85" y="70" text-anchor="middle" class="labtxt">≥ 2 m, 60 fps</text>
+          <rect x="230" y="10" width="250" height="160" rx="6" fill="none" stroke="var(--ink)"/>
+          <text x="355" y="36" text-anchor="middle" class="labtxt" style="font-weight:600">Computador da equipe</text>
+          <text x="250" y="64" class="labtxt">1. Visão: acha bola e robôs</text>
+          <text x="250" y="88" class="labtxt">2. Estratégia: papéis e alvos</text>
+          <text x="250" y="112" class="labtxt">3. Controle: velocidade das rodas</text>
+          <text x="250" y="136" class="labtxt">4. Envio pela USB</text>
+          <rect x="550" y="40" width="130" height="70" rx="6" fill="none" stroke="var(--ink)"/>
+          <text x="615" y="70" text-anchor="middle" class="labtxt">ESP32 base</text>
+          <text x="615" y="90" text-anchor="middle" class="labtxt">(rádio ESP-NOW)</text>
+          <rect x="740" y="10" width="110" height="40" rx="6" fill="none" stroke="var(--accent)"/><text x="795" y="35" text-anchor="middle" class="labtxt">Robô 1</text>
+          <rect x="740" y="60" width="110" height="40" rx="6" fill="none" stroke="var(--accent)"/><text x="795" y="85" text-anchor="middle" class="labtxt">Robô 2</text>
+          <rect x="740" y="110" width="110" height="40" rx="6" fill="none" stroke="var(--accent)"/><text x="795" y="135" text-anchor="middle" class="labtxt">Robô 3</text>
+          <rect x="230" y="200" width="250" height="40" rx="6" fill="none" stroke="var(--muted)" stroke-dasharray="5 4"/>
+          <text x="355" y="225" text-anchor="middle" class="labtxt">Juiz (VSSReferee) pela rede</text>
+        </g>
+        <g stroke="var(--dim)" stroke-width="1.5" fill="none" marker-end="url(#seta)">
+          <path d="M160,55H228"/><path d="M480,75H548"/>
+          <path d="M680,70L738,30"/><path d="M680,75H738"/><path d="M680,80L738,128"/>
+          <path d="M355,198V172"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">9</span>Robô: especificação e montagem</h2>
+    <div class="grid2">
+      <div>
+        <h3>Regras que o robô precisa cumprir</h3>
+        <ul>
+          <li>Caber num cubo de <strong>7,5 × 7,5 × 7,5 cm</strong> (antena não conta). Com a etiqueta de topo, até 8 × 8 × 8.</li>
+          <li>Totalmente independente: bateria e motores dentro dele, comunicação só sem fio.</li>
+          <li>Topo sem laranja, branco ou cinza. Só preto, a cor do time e as cores de identificação.</li>
+          <li>Não pode segurar a bola cobrindo mais de 30% dela (só o goleiro, dentro da área).</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Desenho recomendado</h3>
+        <ul>
+          <li>Tração diferencial: duas rodas nas laterais, cada uma com seu motor. O robô gira mudando a velocidade de uma roda em relação à outra.</li>
+          <li>Chassi impresso em 3D (PLA ou PETG), em forma de cubo de 72 a 74 mm, deixando folga para a medida máxima.</li>
+          <li>Rodas no eixo central, com dois apoios deslizantes de nylon ou teflon na frente e atrás, rentes ao chão.</li>
+          <li>Bateria em cima da placa da eletrônica, na metade esquerda, presa com fita de velcro; ESP32, driver e regulador em fila na metade direita (chassi revisão 2).</li>
+          <li>Etiqueta de topo presa com velcro: a cor do time muda de partida para partida.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="drawing">
+      <svg viewBox="0 0 700 260" role="img" aria-label="Robô visto de cima e de lado">
+        <g font-family="var(--mono)" font-size="12">
+          <text x="140" y="16" text-anchor="middle" class="labtxt" style="font-weight:600">Vista de cima (sem a etiqueta)</text>
+          <rect x="40" y="30" width="200" height="200" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+          <rect x="30" y="95" width="22" height="70" rx="3" fill="#444"/><rect x="228" y="95" width="22" height="70" rx="3" fill="#444"/>
+          <rect x="60" y="110" width="70" height="40" fill="none" stroke="var(--dim)"/><text x="95" y="134" text-anchor="middle" class="labtxt">motor E</text>
+          <rect x="150" y="110" width="70" height="40" fill="none" stroke="var(--dim)"/><text x="185" y="134" text-anchor="middle" class="labtxt">motor D</text>
+          <rect x="58" y="40" width="64" height="180" fill="none" stroke="var(--muted)" stroke-dasharray="4 3"/><text x="90" y="64" text-anchor="middle" class="labtxt">bateria</text><text x="90" y="80" text-anchor="middle" class="labtxt">(em cima)</text>
+          <rect x="138" y="40" width="84" height="56" fill="none" stroke="var(--accent)"/><text x="180" y="72" text-anchor="middle" class="labtxt">ESP32-C3</text>
+          <rect x="138" y="164" width="84" height="56" fill="none" stroke="var(--accent)"/><text x="180" y="190" text-anchor="middle" class="labtxt">driver +</text><text x="180" y="206" text-anchor="middle" class="labtxt">regulador</text>
+          <text x="140" y="250" text-anchor="middle" class="dimtxt">≤ 75 mm</text>
+          <text x="440" y="16" text-anchor="middle" class="labtxt" style="font-weight:600">Vista de lado</text>
+          <rect x="340" y="40" width="200" height="190" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+          <rect x="340" y="28" width="200" height="12" fill="#e7c400"/><text x="560" y="38" class="labtxt">etiqueta 80 × 80</text>
+          <circle cx="440" cy="190" r="45" fill="none" stroke="#444" stroke-width="6"/>
+          <rect x="350" y="222" width="22" height="8" fill="var(--muted)"/><rect x="508" y="222" width="22" height="8" fill="var(--muted)"/>
+          <text x="560" y="228" class="labtxt">apoios deslizantes</text>
+          <text x="560" y="190" class="labtxt">roda 32–40 mm</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">10</span>Lista de peças por robô</h2>
+    <p>Monte <strong>4 robôs</strong>: 3 em campo e 1 reserva, para trocar um robô quebrado ou com bateria fraca nas paradas do jogo (confira no regulamento da competição quando a troca é permitida).</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Peça</th><th class="num">Por robô</th><th class="num">Total (4)</th><th>Especificação</th></tr></thead>
+        <tbody>
+          <tr><td>Microcontrolador</td><td class="num">1</td><td class="num">4</td><td>ESP32-C3 SuperMini (pequeno, com Wi-Fi para ESP-NOW)</td></tr>
+          <tr><td>Motor com redução</td><td class="num">2</td><td class="num">8</td><td>Micromotor N20, 6 V, <strong>sem encoder</strong>, os 2 do mesmo robô iguais. Robôs 1 e 2 (defesa): 500 rpm; robôs 3 e 4 (ataque e reserva): 1000 rpm</td></tr>
+          <tr><td>Driver de motor</td><td class="num">1</td><td class="num">4</td><td>Módulo TB6612FNG (controla os 2 motores)</td></tr>
+          <tr><td>Roda</td><td class="num">2</td><td class="num">8</td><td>Impressa em 3D (<code>roda.stl</code>, Ø 34 mm, furo em D para o eixo de 3 mm do N20), com um anel de borracha de 30 × 2 mm como pneu</td></tr>
+          <tr><td>Bateria</td><td class="num">2</td><td class="num">8</td><td>LiPo 2S 7,4 V, de 250 a 450 mAh, <strong>até 60 × 24 × 20 mm</strong>. Duas por robô para revezar</td></tr>
+          <tr><td>Regulador de tensão</td><td class="num">1</td><td class="num">4</td><td>Step-down MP1482DS (Mini Airplane), de 7,4 V para 5 V, para alimentar o ESP32</td></tr>
+          <tr><td>Chave liga/desliga</td><td class="num">1</td><td class="num">4</td><td>KCD11-101 branca (corpo 13,3 × 8,4 mm), encaixada na traseira do chassi</td></tr>
+          <tr><td>Conector da bateria</td><td class="num">1</td><td class="num">4</td><td>Igual ao da bateria comprada (JST-PH, JST vermelho/BEC ou XT30). Não use o micro JST de 1,25 mm</td></tr>
+          <tr><td>Chassi</td><td class="num">1</td><td class="num">4</td><td>Impresso em 3D em PETG ou PLA, revisão 2: <code>chassi.stl</code>, <code>tampa.stl</code>, <code>placa_eletronica.stl</code> e 2 <code>presilha_motor.stl</code> (pacote <code>Robo_VSSS_STL.zip</code>)</td></tr>
+          <tr><td>Apoios deslizantes</td><td class="num">2</td><td class="num">8</td><td>Já impressos no fundo do chassi</td></tr>
+          <tr><td>Fita de velcro</td><td class="num">~15 cm</td><td class="num">1 rolo</td><td>Tipo abraçadeira, 10 a 12 mm de largura: passa pelos rasgos da placa e prende a bateria</td></tr>
+          <tr><td>Etiqueta de topo</td><td class="num">2 jogos</td><td class="num">8 jogos</td><td>80 × 80 mm: cor do time (azul ou amarelo) + 2 quadrados de 30 × 30 mm de identificação. Papel ou vinil <strong>fosco</strong>, presa com velcro</td></tr>
+          <tr><td>Miudezas</td><td class="num">—</td><td class="num">—</td><td>4 parafusos M2 × 8 por robô, fios finos de silicone, termo-retrátil, barra de pinos, velcro adesivo</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">11</span>Equipamentos da equipe</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Item</th><th class="num">Qtd.</th><th>Especificação</th></tr></thead>
+        <tbody>
+          <tr><td>Câmera</td><td class="num">1</td><td>USB, pelo menos 60 quadros por segundo, lente grande angular que cubra o campo inteiro a 2 m. Uma câmera com obturador global (global shutter) dá imagem sem borrão com os robôs rápidos</td></tr>
+          <tr><td>Suporte da câmera</td><td class="num">1</td><td>Pórtico ou haste firme acima do meio de campo, a 2 m ou mais, que não balance</td></tr>
+          <tr><td>Computador</td><td class="num">1</td><td>Notebook com porta USB 3, processador de 4 núcleos ou mais e Python instalado. As regras permitem um único computador por equipe</td></tr>
+          <tr><td>Rádio base</td><td class="num">1</td><td>ESP32-C3 SuperMini ligado na USB do computador</td></tr>
+          <tr><td>Carregador de LiPo</td><td class="num">1</td><td>Carregador balanceador B3 para baterias 2S</td></tr>
+          <tr><td>Bolsa anti-chama</td><td class="num">1</td><td>Para carregar e guardar as baterias LiPo com segurança</td></tr>
+          <tr><td>Bolas</td><td class="num">3</td><td>Bolas de golfe laranja (≈ 42,7 mm, 46 g) para treino; na competição a organização fornece a bola</td></tr>
+          <tr><td>Ferramentas</td><td class="num">—</td><td>Impressora 3D (ou serviço de impressão), ferro de solda e estanho, multímetro, alicate de corte e de bico, chaves pequenas, cola quente, fita isolante</td></tr>
+          <tr><td>Iluminação</td><td class="num">—</td><td>Luminárias LED brancas em volta do campo, luz forte e uniforme</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Segurança com LiPo: nunca carregue sem o carregador balanceador, nunca deixe carregando sem ninguém olhando, e descarte qualquer bateria inchada.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">12</span>Ligações elétricas de cada robô</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>De</th><th>Para</th><th>Observação</th></tr></thead>
+        <tbody>
+          <tr><td>Bateria + (pela chave)</td><td>TB6612 <code>VM</code> e entrada do step-down</td><td>7,4 V para os motores</td></tr>
+          <tr><td>Saída do step-down (5 V)</td><td>ESP32-C3 <code>5V</code></td><td>Ajustar o step-down para 5 V <strong>antes</strong> de ligar no ESP32</td></tr>
+          <tr><td>ESP32-C3 <code>3V3</code></td><td>TB6612 <code>VCC</code> e <code>STBY</code></td><td>Lógica do driver em 3,3 V; STBY ligado mantém o driver ativo</td></tr>
+          <tr><td>ESP32-C3, 3 pinos (GPIO)</td><td>TB6612 <code>PWMA</code>, <code>AIN1</code>, <code>AIN2</code></td><td>Motor esquerdo: um pino com PWM e dois de direção</td></tr>
+          <tr><td>ESP32-C3, 3 pinos (GPIO)</td><td>TB6612 <code>PWMB</code>, <code>BIN1</code>, <code>BIN2</code></td><td>Motor direito</td></tr>
+          <tr><td>TB6612 <code>AO1/AO2</code> e <code>BO1/BO2</code></td><td>Motores esquerdo e direito</td><td>Se um motor girar ao contrário, inverta os dois fios dele</td></tr>
+          <tr><td>Todos os <code>GND</code></td><td>GND comum</td><td>Bateria, step-down, ESP32 e driver no mesmo terra</td></tr>
+          <tr><td>Encoders (se houver)</td><td>2 GPIO por motor</td><td>Opcional no começo; ajuda a manter a velocidade certa</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Os motores N20 de 6 V aguentam a bateria de 7,4 V se o firmware limitar o PWM a cerca de 80%. Nos robôs com motor de 1000 rpm, o limite normal fica em cerca de 50%, para andarem igual aos de 500 rpm; o atacante pode passar disso na corrida até a bola.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">13</span>Software e ordem de construção</h2>
+    <div class="grid2">
+      <div>
+        <h3>Programas</h3>
+        <ul>
+          <li><strong>Firmware do robô</strong> (Arduino ou ESP-IDF): recebe a velocidade de cada roda por ESP-NOW e aciona o driver. Se ficar 100 ms sem receber comando, para os motores.</li>
+          <li><strong>Firmware da base</strong>: recebe os comandos do computador pela USB e repassa por ESP-NOW para os 3 robôs.</li>
+          <li><strong>Visão</strong> (Python + OpenCV): calibra as cores em HSV, acha a bola laranja, a cor do time e as cores de identificação, e converte pixels em centímetros do campo pelos cantos. Precisa rodar a 60 quadros por segundo.</li>
+          <li><strong>Controle</strong>: transforma "ir até o ponto X olhando para Y" em velocidade da roda esquerda e da direita (controle PID de posição e ângulo).</li>
+          <li><strong>Estratégia</strong>: papéis de goleiro, zagueiro e atacante, chute, defesa, e o posicionamento automático nas bolas paradas, que as regras exigem.</li>
+          <li><strong>Simulador</strong>: FIRASim, com o juiz VSSReferee, para testar a estratégia antes de ter os robôs prontos. São as ferramentas usadas pela liga; confirme as versões atuais no canal da liga.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Ordem de construção</h3>
+        <ol>
+          <li>Montar o campo e a câmera.</li>
+          <li>Montar 1 robô e fazê-lo andar com comandos de teste pela base.</li>
+          <li>Visão achando a bola e esse robô, com posição em centímetros.</li>
+          <li>Fechar a malha: o robô vai sozinho até um ponto escolhido.</li>
+          <li>Em paralelo, estratégia no simulador.</li>
+          <li>Montar os outros 3 robôs iguais ao primeiro.</li>
+          <li>Estratégia com 3 robôs no campo real.</li>
+          <li>Posicionamento automático e integração com o juiz.</li>
+          <li>Jogos-treino e ajuste fino das cores com a iluminação do local.</li>
+        </ol>
+      </div>
+    </div>
+    <p class="note">As peças desta lista são sugestões que funcionam bem nesse tamanho de robô, não exigência das regras. Antes de comprar tudo, monte 1 robô completo e confirme que cabe no cubo de 7,5 cm.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">14</span>Peças impressas em 3D</h2>
+    <p>Arquivos no pacote <code>Robo_VSSS_STL.zip</code>, <strong>revisão 2 (08/11/2026)</strong>, feitos para as peças da lista de compras. O chassi tem 72 × 72 × 58 mm (60 mm com a tampa) e cabe no cubo de 75 mm das regras. Na revisão 2 a bateria passou para cima da placa (até 60 × 24 × 20 mm) e a abertura traseira ficou do tamanho da chave KCD11 (13,5 × 8,6 mm). Chassi e placa da revisão 1 não servem mais.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Arquivo</th><th class="num">Medida (mm)</th><th class="num">Por robô</th><th class="num">4 robôs</th><th>Impressão</th></tr></thead>
+        <tbody>
+          <tr><td><code>chassi.stl</code></td><td class="num">72 × 72 × 58</td><td class="num">1</td><td class="num">4</td><td>Piso para baixo, com suporte nas aberturas e no teto dos poços das rodas, brim de 5 mm</td></tr>
+          <tr><td><code>tampa.stl</code></td><td class="num">72 × 72 × 5</td><td class="num">1</td><td class="num">4</td><td>Face lisa para baixo</td></tr>
+          <tr><td><code>placa_eletronica.stl</code></td><td class="num">50 × 68 × 5</td><td class="num">1</td><td class="num">4</td><td>Deitada, com as guias da bateria para cima</td></tr>
+          <tr><td><code>presilha_motor.stl</code></td><td class="num">18 × 22 × 2,5</td><td class="num">2</td><td class="num">8</td><td>Deitada</td></tr>
+          <tr><td><code>roda.stl</code></td><td class="num">Ø 34 × 7</td><td class="num">2</td><td class="num">8</td><td>Deitada, camada de 0,12 mm, preenchimento de 100%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Configuração geral: PETG (mais resistente a batidas) ou PLA, bico de 0,4 mm, camada de 0,2 mm, 3 perímetros, 30% de preenchimento. Imprima 1 roda, 1 chassi e 1 placa primeiro e teste com as peças reais antes de imprimir os outros 3.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">15</span>Lista de compras</h2>
+    <p>Nenhuma loja vende 100% das peças. São dois pedidos: a Proesi para toda a eletrônica e outro para bateria, carregador e miudezas. Quantidades para 4 robôs (3 em campo + 1 reserva). Estoque e preços conferidos em 08/11/2026; confira na loja antes de comprar. A lista para marcar o que já foi comprado fica na página de compras do projeto.</p>
+
+    <h3>Pedido 1: Proesi (toda a eletrônica) · WhatsApp (47) 3080-5529</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Peça</th><th class="num">Qtd.</th><th>Produto</th><th class="num">Estoque em 08/11</th></tr></thead>
+        <tbody>
+          <tr><td>Motor 500 rpm</td><td class="num">4</td><td>Mini Motor 6V N20 500 rpm, <strong>sem encoder</strong> (robôs 1 e 2)<br><small>proesi.com.br/mini-motor-6v-n20-500-rpm-redutor-30-1</small></td><td class="num">4 · compre todos</td></tr>
+          <tr><td>Motor 1000 rpm</td><td class="num">4</td><td>Mini Motor 6V N20 1000 rpm, <strong>sem encoder</strong> (robôs 3 e 4)<br><small>proesi.com.br/mini-motor-6v-n20-200-rpm-1</small></td><td class="num">4 · compre todos</td></tr>
+          <tr><td>Microcontrolador</td><td class="num">5</td><td>Placa Super Mini ESP32-C3 USB (4 nos robôs e 1 como rádio base)<br><small>proesi.com.br/placa-super-mini-esp32-c3-usb</small></td><td class="num">5 · compre todas</td></tr>
+          <tr><td>Driver</td><td class="num">5</td><td>Módulo Driver TB6612FNG Dupla Ponte H<br><small>proesi.com.br/modulo-tb6612fng-driver-de-motor-dupla-ponte-h-2-canais-2-5-13-5v-1-2a</small></td><td class="num">7</td></tr>
+          <tr><td>Regulador</td><td class="num">5</td><td>MP1482DS, Mini Módulo Step Down "Mini Airplane" (R$ 8,69)<br><small>proesi.com.br, buscar "MP1482"</small></td><td class="num">conferir</td></tr>
+          <tr><td>Chave liga/desliga</td><td class="num">5</td><td>Mini Chave Gangorra KCD11-101 <strong>branca</strong> (R$ 1,86)<br><small>proesi.com.br, buscar "KCD11"</small></td><td class="num">conferir</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>O motor de 500 rpm está esgotado na Saravati, na AutoCore e na Eletrogate (08/11). Por isso o time mistura 500 e 1000 rpm: os dois motores de cada robô são sempre iguais.</p>
+
+    <h3>Pedido 2: bateria, carregador e miudezas</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Peça</th><th class="num">Qtd.</th><th>Especificação e onde</th></tr></thead>
+        <tbody>
+          <tr><td>Bateria</td><td class="num">8</td><td>LiPo 2S 7,4 V, 250 a 450 mAh, <strong>até 60 × 24 × 20 mm</strong>. Servem as de pistola de airsoft (AEP), de 57 × 13 × 12 mm. Em 08/11 havia poucas unidades nas lojas de airsoft; o Mercado Livre tem mais vendedores</td></tr>
+          <tr><td>Conector da bateria</td><td class="num">5</td><td>Igual ao que vier na bateria. Se for o JST vermelho (BEC), a Proesi vende. Não use o micro JST de 1,25 mm</td></tr>
+          <tr><td>Carregador</td><td class="num">1</td><td>Balanceador B3 Pro Compact 2S/3S, Amazon (R$ 106,96)<br><small>amazon.com.br/dp/B0D1MYBRNB</small></td></tr>
+          <tr><td>Bolsa anti-chama</td><td class="num">1</td><td>Zeee, Amazon (R$ 55,91)<br><small>amazon.com.br/dp/B0FWBMK87X</small></td></tr>
+          <tr><td>Fita de velcro</td><td class="num">1 rolo</td><td>Tipo abraçadeira, 10 a 12 mm de largura, para prender a bateria</td></tr>
+          <tr><td>Anel de borracha (o-ring) 30 mm interno × 2 mm</td><td class="num">12</td><td>Loja de vedação, Mercado Livre ou Shopee (um kit sortido também serve)</td></tr>
+          <tr><td>Parafuso M2 × 8 mm</td><td class="num">20</td><td>Loja de ferragens ou de eletrônica</td></tr>
+          <tr><td>Fio fino de silicone, termo-retrátil, barra de pinos, velcro adesivo</td><td class="num">—</td><td>Qualquer loja de eletrônica</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Antes de comprar, confira duas medidas, porque o chassi foi feito para elas: o motor N20 de 6 V <strong>sem encoder</strong> (24,5 mm de comprimento) e a bateria de até 60 × 24 × 20 mm.</p>
+  </section>
+
+  <footer>
+    <p>Fonte: Regras IEEE Very Small Size Soccer (VSSS) Série A, 2023 (<a href="https://lars-larc2024.ucsp.edu.pe/rules/regrasVSS23.pdf" target="_blank" rel="noopener">PDF das regras</a>). As regras mudam de um ano para outro: confira a versão vigente no canal da liga e no site da CBR ou da LARC antes de cortar a madeira.</p>
+  </footer>
+</div>
+
+</body></html>
